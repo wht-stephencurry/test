@@ -2,6 +2,7 @@ package com.elder.preconsult.controller;
 
 import com.elder.preconsult.common.ApiResponse;
 import com.elder.preconsult.service.ScaleService;
+import com.elder.preconsult.vo.ScaleStatsVO;
 import com.elder.preconsult.vo.ScaleVO;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +34,15 @@ public class ScaleController {
     public ApiResponse<List<ScaleVO>> list(
             @RequestParam(value = "category", required = false) String category) {
         return ApiResponse.ok(scaleService.listEnabled(category));
+    }
+
+    /**
+     * 统计量表总数、分类数与题目总数。
+     * 注意：该路径必须声明在 /{code} 之前，否则 stats 会被当成 code 匹配。
+     */
+    @GetMapping("/stats")
+    public ApiResponse<ScaleStatsVO> stats() {
+        return ApiResponse.ok(scaleService.stats());
     }
 
     /**

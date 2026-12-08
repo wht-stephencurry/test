@@ -72,6 +72,27 @@ paths:
                     items:
                       $ref: '#/components/schemas/ScaleVO'
 
+  /api/scales/stats:
+    get:
+      summary: 统计启用量表总数、分类数与题目总数（数据全部来自数据库）
+      operationId: getScaleStats
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  message:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/ScaleStatsVO'
+
   /api/scales/{code}:
     get:
       summary: 按编码查询单个量表（大小写不敏感）
@@ -128,3 +149,28 @@ components:
         itemCount:
           type: integer
           example: 10
+
+    ScaleStatsVO:
+      type: object
+      description: 量表统计出参，所有数值均由数据库实时计算，禁止硬编码
+      properties:
+        totalScales:
+          type: integer
+          description: 启用量表总数
+          example: 21
+        totalCategories:
+          type: integer
+          description: 覆盖的分类数
+          example: 12
+        totalItems:
+          type: integer
+          description: 全部量表的题目总数
+          example: 180
+        categoryCount:
+          type: object
+          additionalProperties:
+            type: integer
+          description: 各分类的量表数量
+          example:
+            日常生活能力: 2
+            认知功能: 3

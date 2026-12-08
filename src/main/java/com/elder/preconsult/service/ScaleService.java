@@ -5,10 +5,13 @@ import com.elder.preconsult.common.BusinessException;
 import com.elder.preconsult.common.ErrorCode;
 import com.elder.preconsult.entity.Scale;
 import com.elder.preconsult.mapper.ScaleMapper;
+import com.elder.preconsult.vo.ScaleStatsVO;
 import com.elder.preconsult.vo.ScaleVO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 量表业务层。只返回 VO，不向调用方泄漏 entity。
@@ -52,6 +55,25 @@ public class ScaleService {
             throw new BusinessException(ErrorCode.SCALE_NOT_FOUND, "量表不存在：" + code);
         }
         return toVO(scale);
+    }
+
+    /**
+     * 统计启用量表的总数、分类数、题目总数及各分类数量。
+     * 全部数据从数据库实时聚合，不硬编码任何数字（AGENT.md B-4）。
+     * 无数据时返回全 0 与空 Map，属正常业务结果，不抛异常。
+     */
+    public ScaleStatsVO stats() {
+        List<Scale> scales = scaleMapper.selectList(
+                new LambdaQueryWrapper<Scale>().eq(Scale::getStatus, 1));
+        int totalScales = scales.size();
+        int totalItems = scales.stream()
+                .mapToInt(s -> s.getItemCount() == null ? 0 : s.getItemCount())
+                .sum();
+        Map<String, Long> categoryCount = scales.stream()
+                .collect(Collectors.groupingBy(
+                        s -> s.getCategory() == null ? "未分类" : s.getCategory(),
+                        Collectors.counting()));
+        return new ScaleStatsVO(totalScales, categoryCount.size(), totalItems, categoryCount);
     }
 
     private ScaleVO toVO(Scale scale) {
