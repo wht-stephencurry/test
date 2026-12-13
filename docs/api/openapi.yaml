@@ -41,7 +41,7 @@ paths:
 
   /api/scales:
     get:
-      summary: 查询启用状态的量表列表（21 张），可按分类筛选
+      summary: 查询启用状态的量表列表（21 张），可按分类与计分方式筛选，两者可叠加
       operationId: listScales
       parameters:
         - name: category
@@ -53,6 +53,16 @@ paths:
           schema:
             type: string
           example: 认知功能
+        - name: scoringType
+          in: query
+          required: false
+          description: |
+            按计分方式筛选，大小写不敏感，取值来自 scale.scoring_type 字段（SUM / WEIGHTED / MAPPING）。
+            可与 category 叠加；不传时不加该条件。
+          schema:
+            type: string
+            enum: [SUM, WEIGHTED, MAPPING]
+          example: SUM
       responses:
         '200':
           description: 成功

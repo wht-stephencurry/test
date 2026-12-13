@@ -28,13 +28,17 @@ public class ScaleService {
     /**
      * 查询启用状态的量表列表，按 id 升序。空列表属于正常业务结果，不抛异常。
      *
-     * @param category 可选分类；为 null 或空白时不加筛选条件，行为与原来一致
+     * @param category    可选分类；为 null 或空白时不加筛选条件，行为与原来一致
+     * @param scoringType 可选计分方式，大小写不敏感；为 null 或空白时不加该条件
      */
-    public List<ScaleVO> listEnabled(String category) {
+    public List<ScaleVO> listEnabled(String category, String scoringType) {
         LambdaQueryWrapper<Scale> wrapper = new LambdaQueryWrapper<Scale>()
                 .eq(Scale::getStatus, 1);
         if (category != null && !category.isBlank()) {
             wrapper.eq(Scale::getCategory, category.trim());
+        }
+        if (scoringType != null && !scoringType.isBlank()) {
+            wrapper.eq(Scale::getScoringType, scoringType.trim().toUpperCase());
         }
         wrapper.orderByAsc(Scale::getId);
         List<Scale> scales = scaleMapper.selectList(wrapper);
