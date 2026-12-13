@@ -28,12 +28,14 @@ public class ScaleController {
     /**
      * 查询启用状态的量表列表。
      *
-     * @param category 可选分类；不传则返回全部，传空串等同不传
+     * @param category    可选分类；不传则返回全部，传空串等同不传
+     * @param scoringType 可选计分方式，大小写不敏感；可与 category 叠加
      */
     @GetMapping
     public ApiResponse<List<ScaleVO>> list(
-            @RequestParam(value = "category", required = false) String category) {
-        return ApiResponse.ok(scaleService.listEnabled(category));
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "scoringType", required = false) String scoringType) {
+        return ApiResponse.ok(scaleService.listEnabled(category, scoringType));
     }
 
     /**
