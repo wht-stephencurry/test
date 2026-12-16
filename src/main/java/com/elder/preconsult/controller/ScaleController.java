@@ -30,12 +30,14 @@ public class ScaleController {
      *
      * @param category    可选分类；不传则返回全部，传空串等同不传
      * @param scoringType 可选计分方式，大小写不敏感；可与 category 叠加
+     * @param minItems    可选最少题目数；用 String 接参以便手动校验，非法值抛业务异常 40000
      */
     @GetMapping
     public ApiResponse<List<ScaleVO>> list(
             @RequestParam(value = "category", required = false) String category,
-            @RequestParam(value = "scoringType", required = false) String scoringType) {
-        return ApiResponse.ok(scaleService.listEnabled(category, scoringType));
+            @RequestParam(value = "scoringType", required = false) String scoringType,
+            @RequestParam(value = "minItems", required = false) String minItems) {
+        return ApiResponse.ok(scaleService.listEnabled(category, scoringType, minItems));
     }
 
     /**
