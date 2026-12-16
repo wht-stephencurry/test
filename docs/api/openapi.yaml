@@ -41,7 +41,7 @@ paths:
 
   /api/scales:
     get:
-      summary: 查询启用状态的量表列表（21 张），可按分类与计分方式筛选，两者可叠加
+      summary: 查询启用状态的量表列表（21 张），支持分类、计分方式、最少题目数三个可叠加筛选条件
       operationId: listScales
       parameters:
         - name: category
@@ -63,6 +63,16 @@ paths:
             type: string
             enum: [SUM, WEIGHTED, MAPPING]
           example: SUM
+        - name: minItems
+          in: query
+          required: false
+          description: |
+            按最少题目数筛选，返回 item_count >= 该值的量表。
+            非数字时按参数无效处理（错误码 40000）；可与 category、scoringType 叠加。
+          schema:
+            type: integer
+            minimum: 0
+          example: 10
       responses:
         '200':
           description: 成功

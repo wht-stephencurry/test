@@ -30,8 +30,9 @@ public class ScaleService {
      *
      * @param category    可选分类；为 null 或空白时不加筛选条件，行为与原来一致
      * @param scoringType 可选计分方式，大小写不敏感；为 null 或空白时不加该条件
+     * @param minItems    可选最少题目数；非数字或负数抛业务异常（错误码 40000）
      */
-    public List<ScaleVO> listEnabled(String category, String scoringType) {
+    public List<ScaleVO> listEnabled(String category, String scoringType, String minItems) {
         LambdaQueryWrapper<Scale> wrapper = new LambdaQueryWrapper<Scale>()
                 .eq(Scale::getStatus, 1);
         if (category != null && !category.isBlank()) {
@@ -40,9 +41,26 @@ public class ScaleService {
         if (scoringType != null && !scoringType.isBlank()) {
             wrapper.eq(Scale::getScoringType, scoringType.trim().toUpperCase());
         }
+        if (minItems != null && !minItems.isBlank()) {
+            int threshold = parseMinItems(minItems);
+            wrapper.ge(Scale::getItemCount, threshold);
+        }
         wrapper.orderByAsc(Scale::getId);
         List<Scale> scales = scaleMapper.selectList(wrapper);
         return scales.stream().map(this::toVO).toList();
+    }
+
+    /** 解析最少题目数参数，非数字或负数抛业务异常（错误码 40000） */
+    private int parseMinItems(String raw) {
+        try {
+            int value = Integer.parseInt(raw.trim());
+            if (value < 0) {
+                throw new BusinessException(ErrorCode.PARAM_INVALID, "minItems 不能为负数：" + raw);
+            }
+            return value;
+        } catch (NumberFormatException e) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "minItems 必须是整数：" + raw);
+        }
     }
 
     /**
